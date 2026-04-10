@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!--
+  FICHIER : index.html
+  RÔLE    : La STRUCTURE de notre Todo List (le squelette)
+
+  Ce fichier contient uniquement le HTML.
+  - Le CSS (l'apparence)  est dans style.css
+  - Le JavaScript (la logique) est dans script.js
+
+  RÈGLE : Chaque élément important a un "id" unique.
+  Le JavaScript utilisera ces id pour trouver et manipuler les éléments.
+-->
+<html lang="fr">
+<!-- lang="fr" → indique au navigateur que la page est en français.
+     Utile pour l'accessibilité (lecteurs d'écran) et le référencement Google. -->
+
+<head>
+  <!-- charset="UTF-8" → permet d'afficher les accents (é, è, à...)
+       et les emojis (✅, 🌙, 🗑) correctement -->
+  <meta charset="UTF-8">
+
+  <!-- viewport → rend la page responsive (adaptée aux téléphones).
+       Sans cette ligne, la page apparaîtra minuscule sur mobile. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Le titre qui apparaît dans l'onglet du navigateur -->
+  <title>Ma Todo List</title>
+
+  <!-- On lie notre fichier CSS (l'apparence).
+       href="style.css" → chemin vers le fichier (même dossier que index.html). -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!--
+    STRUCTURE DE LA PAGE — Tout est dans un seul .container.
+    Ordre des sections :
+    1. En-tête       (header)     → titre + bouton thème
+    2. Zone d'ajout  (input-zone) → champ texte + bouton ajouter
+    3. Filtres       (filters)    → boutons Toutes/Actives/Terminées
+    4. Liste         (task-list)  → les tâches (gérées par JavaScript)
+    5. Pied de page  (footer)     → compteur + bouton effacer
+  -->
+  <div class="container">
+
+    <!-- ── EN-TÊTE ─────────────────────────────────────────────
+         Contient le titre et le bouton pour changer de thème.
+    ─────────────────────────────────────────────────────────── -->
+    <header class="app-header">
+      <h1>✅ Ma Todo List</h1>
+
+      <!-- id="toggleTheme" → JavaScript va écouter les clics sur ce bouton.
+           title="..." → texte visible au survol (infobulle). -->
+      <button id="toggleTheme" title="Changer le thème">🌙</button>
+    </header>
+
+    <!-- ── FORMULAIRE D'AJOUT ─────────────────────────────────
+         Un champ texte + un bouton "Ajouter".
+         L'utilisateur tape sa tâche puis clique OU appuie sur Entrée.
+    ─────────────────────────────────────────────────────────── -->
+    <div class="input-zone">
+
+      <!-- id="taskInput"   → JavaScript lira la valeur saisie ici.
+           placeholder="…"  → texte grisé visible quand le champ est vide.
+           maxlength="100"  → limite à 100 caractères. -->
+      <input
+        type="text"
+        id="taskInput"
+        placeholder="Ajoute une tâche..."
+        maxlength="100"
+      >
+
+      <!-- id="addBtn" → JavaScript va écouter les clics sur ce bouton. -->
+      <button id="addBtn">Ajouter</button>
+    </div>
+
+    <!-- ── FILTRES ────────────────────────────────────────────
+         3 boutons pour filtrer l'affichage.
+         data-filter="..." → attribut personnalisé lu par JavaScript.
+         class="active" → "Toutes" est actif par défaut.
+    ─────────────────────────────────────────────────────────── -->
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Toutes</button>
+      <button class="filter-btn" data-filter="active">Actives</button>
+      <button class="filter-btn" data-filter="done">Terminées</button>
+    </div>
+
+    <!-- ── LISTE DES TÂCHES ──────────────────────────────────
+         Cette liste est VIDE dans le HTML.
+         C'est JavaScript qui créera les <li> dynamiquement.
+         id="taskList" → JavaScript cible cette liste pour y injecter du contenu.
+    ─────────────────────────────────────────────────────────── -->
+    <ul class="task-list" id="taskList">
+      <!-- Les <li> sont créés dynamiquement par JavaScript.
+           Ne rien écrire ici manuellement. -->
+    </ul>
+
+    <!-- ── PIED DE PAGE ──────────────────────────────────────
+         Compteur de tâches + bouton pour effacer les terminées.
+    ─────────────────────────────────────────────────────────── -->
+    <footer class="app-footer">
+      <!-- Le compteur — mis à jour automatiquement par JavaScript.
+           Exemple affiché : "3 tâches · 1 terminée · 2 restantes" -->
+      <span id="taskCount">0 tâche</span>
+
+      <button id="clearDone">Effacer terminées</button>
+    </footer>
+
+  </div><!-- Fin du conteneur principal -->
+
+  <!--
+    ⚠️ IMPORTANT : Le <script> est placé TOUT EN BAS du <body>.
+
+    Pourquoi ? JavaScript a besoin que tous les éléments HTML soient
+    déjà chargés AVANT de pouvoir les manipuler.
+
+    Si on met le script dans le <head>, JavaScript cherchera des éléments
+    qui n'existent pas encore → erreur !
+
+    Ordre de chargement :
+    1. Le navigateur lit le HTML de haut en bas
+    2. Il crée tous les éléments dans la page
+    3. ENSUITE il charge et exécute le JavaScript
+  -->
+  <script src="script.js"></script>
+</body>
+</html>

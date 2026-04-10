@@ -1,0 +1,388 @@
+/* ═══════════════════════════════════════════════════════════════
+   FICHIER : style.css
+   RÔLE    : L'APPARENCE de notre Todo List
+
+   Organisé en sections :
+   1. Reset & Variables CSS
+   2. Style de base (body)
+   3. Conteneur principal
+   4. En-tête
+   5. Zone d'ajout
+   6. Filtres
+   7. Liste des tâches
+   8. Pied de page
+═══════════════════════════════════════════════════════════════ */
+
+
+/* ── 1. RESET & VARIABLES ───────────────────────────────────── */
+
+/* RESET UNIVERSEL
+   Par défaut, chaque navigateur ajoute ses propres marges.
+   Ce reset remet tout à zéro pour avoir une base identique
+   sur Chrome, Firefox, Safari, Edge...
+
+   * → sélectionne TOUS les éléments de la page.
+   box-sizing: border-box → les paddings sont INCLUS dans la largeur.
+   Sans ça : un élément de 100px + 20px de padding = 140px. Avec : 100px. */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* VARIABLES CSS — THÈME CLAIR (par défaut)
+   :root → représente l'élément <html>, parent de tout.
+   C'est l'endroit idéal pour des variables globales.
+
+   Les variables CSS commencent toujours par -- (deux tirets).
+   On les utilise avec : var(--nom-de-la-variable)
+
+   Avantage : changer la couleur principale = modifier 1 seule ligne. */
+:root {
+  /* Couleurs de fond */
+  --bg-page:         #f0f2f5;   /* Fond de la page entière */
+  --bg-card:         #ffffff;   /* Fond de la carte (le conteneur) */
+  --bg-input:        #f8f9fa;   /* Fond du champ de saisie */
+
+  /* Couleurs de texte */
+  --text-principal:  #1a1a2e;   /* Texte principal (titres, tâches) */
+  --text-secondaire: #666666;   /* Texte secondaire (compteur, placeholder) */
+
+  /* Couleurs de la marque */
+  --couleur-main:    #6C63FF;   /* Couleur principale (violet) */
+  --couleur-dark:    #5a52d5;   /* Version plus foncée (pour le survol) */
+  --couleur-danger:  #ff4757;   /* Rouge pour la suppression */
+
+  /* Décoration */
+  --border:          #e0e0e0;   /* Couleur des bordures */
+  --tache-done:      #a0a0a0;   /* Couleur du texte barré (tâche terminée) */
+  --shadow:          0 4px 20px rgba(0,0,0,0.08);  /* Ombre douce */
+  --radius:          12px;      /* Arrondi des coins */
+}
+
+/* VARIABLES CSS — THÈME SOMBRE
+   La classe "dark" est ajoutée/retirée sur <body> par JavaScript.
+   Quand <body> a la classe "dark" → ces variables remplacent les précédentes.
+   → Tout le site s'adapte automatiquement ! On ne redéfinit
+     que les variables qui changent (couleur-main reste la même). */
+body.dark {
+  --bg-page:         #0f0f1a;
+  --bg-card:         #1a1a2e;
+  --bg-input:        #252540;
+  --text-principal:  #e0e0e0;
+  --text-secondaire: #888888;
+  --border:          #333355;
+  --shadow:          0 4px 20px rgba(0,0,0,0.4);
+}
+
+
+/* ── 2. STYLE DE BASE ───────────────────────────────────────── */
+
+/* Le <body> est le conteneur de toute la page visible.
+   display: flex + justify-content: center → centre le contenu horizontalement.
+   align-items: flex-start → colle en haut (pas au milieu vertical).
+   min-height: 100vh → prend au minimum toute la hauteur de l'écran.
+   transition → le changement de thème est fluide (0.3 seconde). */
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-page);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 16px;
+  transition: background 0.3s ease;
+}
+
+
+/* ── 3. CONTENEUR PRINCIPAL ─────────────────────────────────── */
+
+/* La "carte" qui contient toute l'application.
+   max-width: 560px → ne dépasse jamais 560px (même sur grand écran).
+   width: 100% → prend toute la largeur sur mobile.
+   → Résultat : s'adapte à tous les écrans.
+   overflow: hidden → empêche le contenu de déborder les coins arrondis. */
+.container {
+  width: 100%;
+  max-width: 560px;
+  background: var(--bg-card);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: background 0.3s ease;
+}
+
+
+/* ── 4. EN-TÊTE ─────────────────────────────────────────────── */
+
+/* La bande violette en haut avec le titre et le bouton thème.
+   display: flex + justify-content: space-between → titre à gauche,
+   bouton à droite. align-items: center → alignés verticalement. */
+.app-header {
+  background: var(--couleur-main);
+  padding: 24px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.app-header h1 {
+  color: white;
+  font-size: 1.4rem;   /* rem = relatif à la taille de police du navigateur */
+  font-weight: 700;    /* 700 = gras (bold) */
+}
+
+/* Le bouton 🌙 pour changer de thème.
+   border-radius: 50% → rond parfait (cercle).
+   background semi-transparent → laisse voir le violet derrière. */
+#toggleTheme {
+  background: rgba(255, 255, 255, 0.2);  /* Blanc à 20% d'opacité */
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+/* Au survol → le fond blanc devient plus visible */
+#toggleTheme:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+
+/* ── 5. ZONE D'AJOUT ────────────────────────────────────────── */
+
+/* Le conteneur du champ texte + bouton "Ajouter".
+   display: flex → les deux éléments sont côte à côte.
+   gap: 10px → espacement entre eux. */
+.input-zone {
+  padding: 24px 28px 16px;
+  display: flex;
+  gap: 10px;
+}
+
+/* Le champ de saisie texte.
+   flex: 1 → prend tout l'espace restant (le bouton garde sa taille fixe).
+   outline: none → supprime le contour bleu par défaut du navigateur.
+   On le remplace par notre propre effet de focus ci-dessous. */
+.input-zone input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  background: var(--bg-input);
+  color: var(--text-principal);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+/* Quand le champ est actif (l'utilisateur clique dedans),
+   la bordure devient violette → indique visuellement où on est. */
+.input-zone input:focus {
+  border-color: var(--couleur-main);
+}
+
+/* Le texte grisé qui disparaît dès qu'on commence à taper */
+.input-zone input::placeholder {
+  color: var(--text-secondaire);
+}
+
+/* Le bouton "Ajouter".
+   white-space: nowrap → empêche le texte de se couper en 2 lignes.
+   transform: translateY(-1px) → petit effet de "soulèvement" au survol. */
+#addBtn {
+  padding: 12px 20px;
+  background: var(--couleur-main);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+
+#addBtn:hover {
+  background: var(--couleur-dark);
+  transform: translateY(-1px);
+}
+
+
+/* ── 6. FILTRES ─────────────────────────────────────────────── */
+
+.filters {
+  padding: 0 28px 16px;
+  display: flex;
+  gap: 8px;
+}
+
+/* Style d'un bouton filtre INACTIF.
+   border-radius: 100px → forme "pilule". */
+.filter-btn {
+  padding: 6px 16px;
+  border: 2px solid var(--border);
+  border-radius: 100px;
+  background: transparent;
+  color: var(--text-secondaire);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+/* Bouton filtre ACTIF — la classe "active" est gérée par JavaScript.
+   Bordure violette + texte violet + léger fond violet. */
+.filter-btn.active {
+  border-color: var(--couleur-main);
+  color: var(--couleur-main);
+  background: rgba(108, 99, 255, 0.08);
+}
+
+/* Au survol d'un bouton NON actif.
+   :not(.active) → exclut le bouton déjà actif de cet effet. */
+.filter-btn:hover:not(.active) {
+  border-color: var(--couleur-main);
+  color: var(--couleur-main);
+}
+
+
+/* ── 7. LISTE DES TÂCHES ────────────────────────────────────── */
+
+/* Le <ul> qui contient toutes les tâches.
+   list-style: none → supprime les puces par défaut.
+   max-height + overflow-y: auto → barre de défilement si beaucoup de tâches. */
+.task-list {
+  list-style: none;
+  padding: 0 16px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+/* UN ÉLÉMENT DE TÂCHE (chaque <li>).
+   display: flex → checkbox, texte et bouton supprimer côte à côte.
+   animation: slideIn → la tâche apparaît avec un glissement du haut. */
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border);
+  animation: slideIn 0.25s ease;
+}
+
+/* ANIMATION D'APPARITION
+   from → état de départ : invisible et décalé vers le haut (-8px).
+   to   → état final : visible et à sa position normale. */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* La dernière tâche n'a pas de bordure en bas */
+.task-item:last-child {
+  border-bottom: none;
+}
+
+/* LA CASE À COCHER (CHECKBOX)
+   accent-color → change la couleur de la coche (violet au lieu du bleu par défaut).
+   flex-shrink: 0 → empêche la checkbox de rétrécir si le texte est long. */
+.task-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--couleur-main);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* LE TEXTE DE LA TÂCHE
+   flex: 1 → prend tout l'espace restant entre la checkbox et le bouton. */
+.task-text {
+  flex: 1;
+  font-size: 0.95rem;
+  color: var(--text-principal);
+  transition: color 0.2s;
+}
+
+/* TÂCHE TERMINÉE
+   Quand une tâche est cochée, JavaScript ajoute la classe "done" sur le <li>.
+   Le texte devient barré (line-through) et grisé. */
+.task-item.done .task-text {
+  text-decoration: line-through;
+  color: var(--tache-done);
+}
+
+/* BOUTON SUPPRIMER (🗑)
+   opacity: 0 → invisible par défaut.
+   Il apparaît uniquement au survol de la tâche (voir ci-dessous).
+   Choix de design : moins de bruit visuel, interface plus propre. */
+.delete-btn {
+  background: none;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+  padding: 4px;
+  border-radius: 6px;
+}
+
+/* Quand on survole une tâche → le bouton supprimer apparaît.
+   ".task-item:hover .delete-btn" signifie : "quand le parent est survolé,
+   l'enfant .delete-btn devient visible". */
+.task-item:hover .delete-btn {
+  opacity: 1;
+}
+
+.delete-btn:hover {
+  background: rgba(255, 71, 87, 0.1);
+}
+
+/* MESSAGE LISTE VIDE — affiché par JavaScript quand il n'y a rien à montrer */
+.empty-message {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-secondaire);
+  font-size: 0.9rem;
+}
+
+
+/* ── 8. PIED DE PAGE ────────────────────────────────────────── */
+
+/* justify-content: space-between → compteur à gauche, bouton à droite. */
+.app-footer {
+  padding: 16px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border);
+}
+
+#taskCount {
+  font-size: 0.85rem;
+  color: var(--text-secondaire);
+}
+
+#clearDone {
+  background: none;
+  border: none;
+  color: var(--couleur-danger);
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+#clearDone:hover {
+  background: rgba(255, 71, 87, 0.1);
+}
